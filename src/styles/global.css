@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color: #151515;
+    background: #fbfaf7;
+  }
+
+  body {
+    min-width: 320px;
+    font-feature-settings: "kern";
+  }
+
+  :focus-visible {
+    outline: 2px solid #1f6feb;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .content-link {
+    @apply text-blue-700 underline decoration-blue-700/30 underline-offset-2 hover:text-blue-900 hover:decoration-blue-900;
+  }
+
+  .field-label {
+    @apply text-xs font-semibold uppercase tracking-wide text-ink-600;
+  }
+
+  .field-value {
+    @apply mt-1 text-sm leading-6 text-ink-950;
+  }
+
+  .badge {
+    @apply inline-flex items-center border border-line bg-white px-2 py-0.5 text-xs font-medium text-ink-800;
+  }
+}

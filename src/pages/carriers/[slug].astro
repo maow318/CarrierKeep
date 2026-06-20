@@ -1,0 +1,173 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import {
+  getCheckMethodLabel,
+  getConfidenceLabel,
+  getTriggerLabel,
+  toDateOnly,
+  type CarrierRecord
+} from "@/lib/carriers";
+import { getGithubEditUrl } from "@/site.config";
+
+export function getStaticPaths() {
+  interface MarkdownModule {
+    frontmatter: CarrierRecord;
+    Content: unknown;
+  }
+
+  const modules = import.meta.glob<MarkdownModule>("../../../content/carriers/*.md", {
+    eager: true
+  });
+
+  return Object.entries(modules).map(([path, module]) => {
+    const markdownPath = path.replace("../../../", "");
+    const carrier = {
+      ...module.frontmatter,
+      last_verified: toDateOnly(module.frontmatter.last_verified),
+      markdownPath,
+      editUrl: getGithubEditUrl(markdownPath)
+    };
+
+    return {
+      params: { slug: module.frontmatter.slug },
+      props: { carrier, Content: module.Content }
+    };
+  });
+}
+
+const { carrier, Content } = Astro.props as {
+  carrier: CarrierRecord;
+  Content: any;
+};
+
+const title = `${carrier.name} 保号攻略 - 多久要动账、最低充值多少`;
+const triggerText = carrier.trigger_methods.map(getTriggerLabel).join("、");
+const description = `${carrier.name} 在${carrier.region}的保号规则速查：保号周期约 ${carrier.retention_period_days} 天，最低充值 ${carrier.min_topup_amount} ${carrier.currency}，触发方式包括 ${triggerText}。`;
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  dateModified: carrier.last_verified,
+  about: {
+    "@type": "TelecommunicationsService",
+    name: carrier.name,
+    areaServed: carrier.region,
+    provider: carrier.network
+  },
+  author: {
+    "@type": "Organization",
+    name: "SIMHub community"
+  }
+};
+---
+
+<Layout title={title} description={description} canonicalPath={`/carriers/${carrier.slug}/`}>
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+
+  <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="border-b border-line pb-6">
+      <nav class="mb-4 text-sm">
+        <a class="content-link" href="/">← 返回运营商列表</a>
+      </nav>
+      <p class="text-sm font-semibold uppercase tracking-wide text-ink-600">{carrier.region}</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-ink-950 sm:text-4xl">
+        {carrier.name} 保号攻略
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-7 text-ink-600">
+        保号周期约 {carrier.retention_period_days} 天，当前资料可信度为「{getConfidenceLabel(carrier.confidence)}」。本页仍鼓励以运营商官方说明与社区近期实测为准。
+      </p>
+    </div>
+
+    <section class="grid gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div class="border border-line bg-white p-4">
+        <h2 class="text-lg font-semibold text-ink-950">核心字段</h2>
+        <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="field-label">运营商</dt>
+            <dd class="field-value">{carrier.name}</dd>
+          </div>
+          <div>
+            <dt class="field-label">地区</dt>
+            <dd class="field-value">{carrier.region}</dd>
+          </div>
+          <div>
+            <dt class="field-label">承载网络</dt>
+            <dd class="field-value">{carrier.network}</dd>
+          </div>
+          <div>
+            <dt class="field-label">MVNO</dt>
+            <dd class="field-value">{carrier.mvno ? "是" : "否"}</dd>
+          </div>
+          <div>
+            <dt class="field-label">保号周期</dt>
+            <dd class="field-value">{carrier.retention_period_days} 天</dd>
+          </div>
+          <div>
+            <dt class="field-label">最低充值金额</dt>
+            <dd class="field-value">{carrier.min_topup_amount} {carrier.currency}</dd>
+          </div>
+          <div>
+            <dt class="field-label">触发延期方式</dt>
+            <dd class="field-value">{carrier.trigger_methods.map(getTriggerLabel).join(" / ")}</dd>
+          </div>
+          <div>
+            <dt class="field-label">官方查询渠道</dt>
+            <dd class="field-value">
+              {carrier.official_check_methods.map(getCheckMethodLabel).join(" / ")}
+            </dd>
+          </div>
+          <div>
+            <dt class="field-label">USSD 查询码</dt>
+            <dd class="field-value">{carrier.ussd_code || "待核实"}</dd>
+          </div>
+          <div>
+            <dt class="field-label">最后核实</dt>
+            <dd class="field-value">{carrier.last_verified}</dd>
+          </div>
+          <div>
+            <dt class="field-label">核实来源</dt>
+            <dd class="field-value">{carrier.verified_by}</dd>
+          </div>
+          <div>
+            <dt class="field-label">资料可信度</dt>
+            <dd class="field-value">{getConfidenceLabel(carrier.confidence)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="border border-line bg-white p-4">
+        <h2 class="text-lg font-semibold text-ink-950">官方入口</h2>
+        <p class="mt-3 text-sm leading-6 text-ink-600">
+          优先核对运营商官网、App 或客服说明；社区数据只作为快速检索入口。
+        </p>
+        <a class="content-link mt-3 inline-block text-sm" href={carrier.official_url}>
+          打开 {carrier.name} 官网
+        </a>
+      </aside>
+    </section>
+
+    <section class="border border-line bg-white p-4">
+      <h2 class="text-lg font-semibold text-ink-950">备注</h2>
+      <p class="mt-3 whitespace-pre-line text-sm leading-6 text-ink-600">{carrier.notes}</p>
+    </section>
+
+    <section class="prose prose-neutral mt-8 max-w-none prose-headings:font-semibold prose-a:text-blue-700 prose-a:underline">
+      <Content />
+    </section>
+
+    <section class="mt-8 border-t border-line pt-6">
+      <h2 class="text-lg font-semibold text-ink-950">发现信息有误？</h2>
+      <p class="mt-2 text-sm leading-6 text-ink-600">
+        可以直接编辑对应的 Markdown 文件并提交 PR。请尽量附上官方链接、截图日期或近期实测记录。
+      </p>
+      <a
+        class="mt-4 inline-flex border border-ink-950 bg-ink-950 px-4 py-2 text-sm font-semibold text-white hover:bg-ink-800"
+        href={carrier.editUrl}
+      >
+        提交修正
+      </a>
+    </section>
+  </article>
+</Layout>

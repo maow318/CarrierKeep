@@ -1,0 +1,61 @@
+---
+import "@/styles/global.css";
+import { siteConfig } from "@/site.config";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title = siteConfig.name,
+  description = siteConfig.description,
+  canonicalPath = Astro.url.pathname
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? "https://simhub-carrier-rules.pages.dev");
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+  </head>
+  <body class="min-h-screen bg-paper font-sans text-ink-950 antialiased">
+    <header class="border-b border-line bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8">
+        <div>
+          <a href="/" class="text-xl font-semibold tracking-tight text-ink-950">
+            {siteConfig.name}
+          </a>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-ink-600">
+            全球运营商保号规则、最低充值金额和动账触发方式的结构化资料库。
+          </p>
+        </div>
+        <nav class="flex items-center gap-4 text-sm">
+          <a class="content-link" href="/api/carriers.json">JSON 数据</a>
+          <a class="content-link" href={siteConfig.githubRepoUrl}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="border-t border-line bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-8 text-sm leading-6 text-ink-600 sm:px-6 lg:px-8">
+        <p>
+          数据仍在社区核实中。使用前请优先查看运营商官方规则，欢迎通过 GitHub PR 补充来源和实测记录。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

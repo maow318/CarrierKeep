@@ -1,0 +1,182 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { getCarriers, getConfidenceLabel, getRegions, getTriggerLabel } from "@/lib/carriers";
+
+const carriers = getCarriers();
+const regions = getRegions();
+const title = "CarrierKeep - 全球运营商保号规则速查";
+const description =
+  "查询 giffgaff、Lebara、Three、Ultra Mobile 等运营商的保号周期、最低充值金额和动账触发方式。";
+---
+
+<Layout title={title} description={description}>
+  <section class="border-b border-line bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <p class="text-sm font-semibold uppercase tracking-wide text-ink-600">SIMHub 配套数据库</p>
+      <h1 class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-ink-950 sm:text-4xl">
+        保号规则速查：多久要动账、最低充值多少
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-7 text-ink-600">
+        这里把各地预付费 SIM、eSIM 和保号卡的失效周期、充值门槛、官方查询方式整理成 Markdown 与 JSON，方便社区核实，也方便未来接入 SIMHub App。
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="border-y border-line bg-white px-3 py-3">
+      <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px_210px]">
+        <label class="block">
+          <span class="field-label">搜索运营商或地区</span>
+          <input
+            id="carrier-search"
+            class="mt-1 w-full border border-line bg-white px-3 py-2 text-sm text-ink-950 shadow-none placeholder:text-ink-600/70"
+            type="search"
+            placeholder="例如 giffgaff、英国、Ultra"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="block">
+          <span class="field-label">地区</span>
+          <select
+            id="region-filter"
+            class="mt-1 w-full border border-line bg-white px-3 py-2 text-sm text-ink-950"
+          >
+            <option value="">全部地区</option>
+            {regions.map((region) => <option value={region}>{region}</option>)}
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="field-label">排序</span>
+          <select
+            id="sort-order"
+            class="mt-1 w-full border border-line bg-white px-3 py-2 text-sm text-ink-950"
+          >
+            <option value="retention-asc">保号周期从短到长</option>
+            <option value="retention-desc">保号周期从长到短</option>
+            <option value="verified-desc">最近核实优先</option>
+            <option value="name-asc">运营商 A-Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div id="carrier-list" class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {
+        carriers.map((carrier) => (
+          <article
+            class="border border-line bg-white p-4"
+            data-carrier-card
+            data-name={carrier.name.toLowerCase()}
+            data-region={carrier.region}
+            data-retention={carrier.retention_period_days}
+            data-verified={carrier.last_verified}
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold leading-6 text-ink-950">
+                  <a class="hover:underline" href={`/carriers/${carrier.slug}/`}>
+                    {carrier.name}
+                  </a>
+                </h2>
+                <p class="mt-1 text-sm text-ink-600">{carrier.region} · {carrier.network}</p>
+              </div>
+              <span class="badge">可信度：{getConfidenceLabel(carrier.confidence)}</span>
+            </div>
+
+            <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
+              <div>
+                <dt class="field-label">保号周期</dt>
+                <dd class="field-value">{carrier.retention_period_days} 天</dd>
+              </div>
+              <div>
+                <dt class="field-label">最后核实</dt>
+                <dd class="field-value">{carrier.last_verified}</dd>
+              </div>
+              <div>
+                <dt class="field-label">最低充值</dt>
+                <dd class="field-value">
+                  {carrier.min_topup_amount > 0
+                    ? `${carrier.min_topup_amount} ${carrier.currency}`
+                    : "待核实"}
+                </dd>
+              </div>
+              <div>
+                <dt class="field-label">触发方式</dt>
+                <dd class="field-value">
+                  {carrier.trigger_methods.map(getTriggerLabel).join(" / ")}
+                </dd>
+              </div>
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+
+    <p id="empty-state" class="mt-8 hidden border border-line bg-white p-5 text-sm text-ink-600">
+      没有找到匹配的运营商。可以换一个关键词，或新增一条 Markdown 数据。
+    </p>
+  </section>
+
+  <script is:inline>
+    const searchInput = document.querySelector("#carrier-search");
+    const regionFilter = document.querySelector("#region-filter");
+    const sortOrder = document.querySelector("#sort-order");
+    const carrierList = document.querySelector("#carrier-list");
+    const emptyState = document.querySelector("#empty-state");
+    const cards = Array.from(document.querySelectorAll("[data-carrier-card]"));
+
+    function normalize(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function sortCards(order) {
+      const sorted = [...cards].sort((a, b) => {
+        if (order === "retention-desc") {
+          return Number(b.dataset.retention) - Number(a.dataset.retention);
+        }
+
+        if (order === "verified-desc") {
+          return String(b.dataset.verified).localeCompare(String(a.dataset.verified));
+        }
+
+        if (order === "name-asc") {
+          return String(a.dataset.name).localeCompare(String(b.dataset.name));
+        }
+
+        return Number(a.dataset.retention) - Number(b.dataset.retention);
+      });
+
+      sorted.forEach((card) => carrierList.appendChild(card));
+    }
+
+    function applyFilters() {
+      const query = normalize(searchInput.value);
+      const region = regionFilter.value;
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const matchesQuery =
+          !query ||
+          normalize(card.dataset.name).includes(query) ||
+          normalize(card.dataset.region).includes(query);
+        const matchesRegion = !region || card.dataset.region === region;
+        const isVisible = matchesQuery && matchesRegion;
+
+        card.hidden = !isVisible;
+        if (isVisible) {
+          visibleCount += 1;
+        }
+      });
+
+      emptyState.hidden = visibleCount > 0;
+      sortCards(sortOrder.value);
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    regionFilter.addEventListener("change", applyFilters);
+    sortOrder.addEventListener("change", applyFilters);
+    applyFilters();
+  </script>
+</Layout>
