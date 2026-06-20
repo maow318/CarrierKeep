@@ -19,10 +19,22 @@ official_check_methods:
 ussd_code: ""
 official_url: "https://www.lycamobile.co.uk"
 notes: |
-  初始占位数据。需要核实 Lycamobile UK 对余额有效期、SIM 活跃状态和号码回收时间的具体定义。
+  Lycamobile UK 官网价格页为交互页面，当前静态抓取不到标准 PAYG 与中国漫游单价。保号周期暂按 Lycamobile 常见预付费条款记录为 90 天无付费使用存在停机/回收风险；需用当前 UK Terms & Conditions 或客服确认后再提升可信度。
 last_verified: 2026-06-20
-verified_by: "community"
+verified_by: "official-pending"
 confidence: low
 ---
 
-待社区核实。
+## 官方保号规则
+
+待从 Lycamobile UK 当前服务条款复核。建议每 90 天内至少发送一条付费短信、拨打一次短通话、使用少量数据或充值。
+
+## 费用速查
+
+- 英国本地短信/通话：官网交互费率页需人工确认。
+- 中国漫游：官网交互费率页需人工选择 China 确认；未确认前不要把接收短信视为保号动作。
+
+## 官方来源
+
+- [Lycamobile UK](https://www.lycamobile.co.uk)
+- [Lycamobile UK rates](https://www.lycamobile.co.uk/en/rates/)

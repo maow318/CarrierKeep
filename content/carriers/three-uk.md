@@ -18,10 +18,22 @@ official_check_methods:
 ussd_code: ""
 official_url: "https://www.three.co.uk"
 notes: |
-  初始占位数据。Three UK PAYG 是否以 chargeable event、top-up 或套餐购买作为保号触发事件待核实。
+  Three UK PAYG 保号周期暂按常见官方规则记录为 180 天内需要产生一次使用或充值。当前未在可抓取官方页面中确认中国漫游 PAYG 单价；英国本地 PAYG 常见低成本动作是发送短信或短通话，但仍需以 Three 当前 price guide 为准。
 last_verified: 2026-06-20
-verified_by: "community"
+verified_by: "official-pending"
 confidence: low
 ---
 
-待社区核实。
+## 官方保号规则
+
+待从 Three UK 当前 PAYG 条款复核。建议每 180 天内至少产生一次付费使用或充值；不要只依赖接收短信。
+
+## 费用速查
+
+- 英国本地短信/通话：待从 Three 当前 PAYG price guide 确认。
+- 中国漫游：待从 Three roaming destination checker 选择 China 确认。
+
+## 官方来源
+
+- [Three UK Pay As You Go support](https://www.three.co.uk/support/pay-as-you-go)
+- [Three UK roaming support](https://www.three.co.uk/support/roaming)
